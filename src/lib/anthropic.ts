@@ -56,7 +56,7 @@ function obterCliente(): Anthropic {
   if (!cliente) {
     const apiKey = process.env.ANTHROPIC_API_KEY;
     if (!apiKey) throw new ErroIA("sem_chave");
-    cliente = new Anthropic({ apiKey, maxRetries: 1, timeout: 45_000 });
+    cliente = new Anthropic({ apiKey, maxRetries: 1, timeout: 50_000 });
   }
   return cliente;
 }
@@ -67,17 +67,22 @@ export type ChamadaModelo = {
   system: string;
   userText: string;
   imagensBase64: string[];
-  temperature: number;
 };
 
-async function uma(c: ChamadaModelo, comTemperatura: boolean): Promise<unknown> {
+// Os modelos 5.5 (Sonnet, Opus) recusam tool_choice forçado ("tool"/"any") e valores de temperature
+// fora do padrão. Por isso: tool_choice "auto" + instrução explícita, sem temperature, e a saída é
+// validada com zod; se o modelo não chamar a ferramenta, tentamos mais uma vez.
+const INSTRUCAO_FERRAMENTA =
+  "\n\nEntregue a resposta chamando a ferramenta entregar_legenda, uma única vez, sem texto fora dela.";
+
+async function uma(c: ChamadaModelo): Promise<unknown> {
   const resp = await obterCliente().messages.create({
     model: modelo(),
-    max_tokens: 2048,
-    ...(comTemperatura ? { temperature: c.temperature } : {}),
+    // O pensamento adaptativo (ligado por padrão) conta dentro de max_tokens: deixe folga.
+    max_tokens: 8000,
     system: c.system,
     tools: [FERRAMENTA],
-    tool_choice: { type: "tool", name: FERRAMENTA.name },
+    tool_choice: { type: "auto", disable_parallel_tool_use: true },
     messages: [
       {
         role: "user",
@@ -86,31 +91,26 @@ async function uma(c: ChamadaModelo, comTemperatura: boolean): Promise<unknown> 
             type: "image" as const,
             source: { type: "base64" as const, media_type: "image/jpeg" as const, data },
           })),
-          { type: "text" as const, text: c.userText },
+          { type: "text" as const, text: c.userText + INSTRUCAO_FERRAMENTA },
         ],
       },
     ],
   });
-  const bloco = resp.content.find((b) => b.type === "tool_use");
+  if (resp.stop_reason === "refusal") throw new ErroIA("recusa");
+  // Ler por tipo, nunca por posição: a resposta pode começar com blocos de pensamento.
+  const bloco = resp.content.find((b) => b.type === "tool_use" && b.name === FERRAMENTA.name);
   return bloco && bloco.type === "tool_use" ? bloco.input : undefined;
 }
 
-/** Chama o modelo com tool use forçado e valida a saída com zod; tenta mais uma vez se a saída for inválida. */
+/** Chama o modelo e valida a saída com zod; tenta mais uma vez se a ferramenta não vier ou vier inválida. */
 export async function chamarModelo(c: ChamadaModelo): Promise<Saida> {
-  let comTemperatura = true;
   for (let tentativa = 0; tentativa < 2; tentativa++) {
     let bruto: unknown;
     try {
-      bruto = await uma(c, comTemperatura);
+      bruto = await uma(c);
     } catch (e) {
+      if (e instanceof ErroIA) throw e;
       const status = (e as { status?: number })?.status;
-      const msg = String((e as { message?: string })?.message ?? "");
-      if (comTemperatura && status === 400 && /temperature/i.test(msg)) {
-        // Alguns modelos não aceitam temperature: repete sem ela.
-        comTemperatura = false;
-        tentativa--;
-        continue;
-      }
       // Nunca registrar conteúdo: só tipo e código do erro.
       console.error("anthropic_erro", (e as Error)?.name, status ?? "");
       throw new ErroIA(`status_${status ?? "?"}`);

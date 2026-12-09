@@ -67,7 +67,9 @@ Tomadas na implementação (ambiguidade da especificação):
 - Hashtags: o servidor normaliza (minúsculas, sem acento, com #). Se, mesmo após a reescrita, não vierem 5, completa
   com a lista curada e avisa. Em `hashtags_novas`, o texto é sempre o da versão anterior e só as hashtags são conferidas.
 - Reescrita automática só ocorre se ainda houver tempo (35 s de orçamento dentro dos 60 s da função).
-- Se o modelo recusar `temperature` (HTTP 400), a chamada é repetida sem ela.
+- Sem `temperature` e sem `tool_choice` forçado: os modelos 5.5 recusam os dois (HTTP 400). A chamada usa `tool_choice: auto` (sem chamadas paralelas) com instrução explícita para usar `entregar_legenda`; a saída é validada com zod e, se a ferramenta não vier, tenta mais uma vez. As temperaturas 0,8/0,5 da especificação não se aplicam.
+- `max_tokens: 8000`, porque o pensamento adaptativo (ligado por padrão nos modelos 5.5) conta dentro desse limite. `maxDuration` de `/api/gerar` e `/api/ajustar` é 120 s; a reescrita automática só acontece se a primeira geração terminou em menos de 60 s.
+- Para gastar menos, `ANTHROPIC_MODEL=claude-haiku-5-5` também funciona com este código.
 - Formato começa em "foto" (único campo pré-selecionado); neuro nunca vem pré-selecionado.
 - "Trocar neuro" envia o neuro oposto ao da versão exibida; trocar para o mesmo neuro retorna 400.
 - Instrução extra é um único campo sob os botões de ajuste; em "Editar" ele é obrigatório.

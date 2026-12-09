@@ -5,12 +5,8 @@ import { gerarComRevisao, type ResultadoPipeline } from "./pipeline";
 import { hashtagsCandidatas, montarPrompt, type EntradaPrompt } from "./montarPrompt";
 import type { Ajuste } from "./schema";
 
-const ORCAMENTO_MS = 35_000;
-
-/** Temperatura: 0,8 para gerar e "novo"; 0,5 para os demais ajustes. */
-export function temperaturaDe(ajuste?: Ajuste): number {
-  return ajuste === undefined || ajuste === "novo" ? 0.8 : 0.5;
-}
+// Só reescreve se ainda houver tempo dentro do maxDuration (120 s) das rotas.
+const ORCAMENTO_MS = 60_000;
 
 /** Carrega o material do neuro, monta o prompt em camadas, chama o modelo e revisa com o linter. */
 export async function executarGeracao(
@@ -21,7 +17,6 @@ export async function executarGeracao(
   const inicio = Date.now();
   const estilos = await estilosRecentes(entrada.neuro, entrada.formato);
   const conteudo = await carregarConteudo(entrada.neuro, estilos);
-  const temperatura = temperaturaDe(tipoAjuste);
 
   return gerarComRevisao(
     async (reescrita) => {
@@ -30,7 +25,6 @@ export async function executarGeracao(
         system,
         userText,
         imagensBase64,
-        temperature: reescrita ? 0.5 : temperatura,
       });
     },
     {
