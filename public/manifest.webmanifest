@@ -1,0 +1,10 @@
+{
+  "name": "NeuroLegenda",
+  "short_name": "NeuroLegenda",
+  "lang": "pt-BR",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0A0F15",
+  "theme_color": "#0A0F15",
+  "icons": [{ "src": "/icone-app-512.png", "sizes": "512x512", "type": "image/png" }]
+}

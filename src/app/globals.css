@@ -1,0 +1,154 @@
+@import "tailwindcss";
+
+/* Paleta da seção 3.2 (extraída do logo) + duas cores funcionais. Nenhuma outra cor é usada. */
+@theme {
+  --color-grafite: #0a0f15;
+  --color-azul-noite: #141d26;
+  --color-ardosia: #222d39;
+  --color-aco: #384555;
+  --color-nevoa: #60666c;
+  --color-prata: #dadbdc;
+  --color-branco: #ffffff;
+  --color-superficie: #f1f1f2;
+  --color-aviso: #b7791f;
+  --color-erro: #b3261e;
+
+  --font-sans: var(--font-plex), system-ui, sans-serif;
+  --font-serif: var(--font-source-serif), Georgia, serif;
+}
+
+/* Tokens semânticos: tema claro por padrão, escuro pela preferência do sistema. */
+:root {
+  --c-fundo: #ffffff;
+  --c-texto: #141d26;
+  --c-apoio: #60666c;
+  --c-cartao: #f1f1f2;
+  --c-borda: #dadbdc;
+  --c-forte: #222d39;
+  --c-forte-texto: #ffffff;
+  --c-hover: #384555;
+  --c-sec: #222d39;
+  --c-foco: #384555;
+  --c-trilha: #384555;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --c-fundo: #141d26;
+    --c-texto: #dadbdc;
+    --c-apoio: #dadbdc; /* Névoa não pode ser texto sobre fundo escuro */
+    --c-cartao: #222d39;
+    --c-borda: #384555;
+    --c-forte: #384555;
+    --c-forte-texto: #ffffff;
+    --c-hover: #222d39;
+    --c-sec: #dadbdc;
+    --c-foco: #dadbdc; /* Aço some sobre Azul-noite; Prata mantém o anel visível */
+    --c-trilha: #dadbdc;
+  }
+}
+
+@theme inline {
+  --color-fundo: var(--c-fundo);
+  --color-texto: var(--c-texto);
+  --color-apoio: var(--c-apoio);
+  --color-cartao: var(--c-cartao);
+  --color-borda: var(--c-borda);
+  --color-forte: var(--c-forte);
+  --color-forte-texto: var(--c-forte-texto);
+  --color-hover: var(--c-hover);
+  --color-sec: var(--c-sec);
+}
+
+html {
+  color-scheme: light dark;
+}
+body {
+  background: var(--c-fundo);
+  color: var(--c-texto);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+/* Foco visível: anel de 2 px com 2 px de respiro. */
+:focus-visible {
+  outline: 2px solid var(--c-foco);
+  outline-offset: 2px;
+}
+
+button,
+[role="radio"],
+[role="tab"],
+a,
+input,
+select,
+textarea {
+  min-height: 44px;
+}
+input[type="checkbox"] {
+  min-height: 0;
+  width: 24px;
+  height: 24px;
+  accent-color: var(--c-forte);
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.legenda-texto {
+  font-family: var(--font-serif);
+  font-size: 17px;
+  line-height: 1.6;
+  max-width: 62ch;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* Trilha de circuito: o único momento animado. */
+.trilha-linha {
+  stroke: var(--c-trilha);
+  stroke-width: 3;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: desenhar 2.4s ease-in-out infinite;
+}
+.trilha-no {
+  fill: var(--c-fundo);
+  stroke: var(--c-trilha);
+  stroke-width: 3;
+  opacity: 0;
+  animation: surgir 2.4s ease-in-out infinite;
+}
+@keyframes desenhar {
+  0% { stroke-dashoffset: 1; }
+  70%, 100% { stroke-dashoffset: 0; }
+}
+@keyframes surgir {
+  0%, 100% { opacity: 0; }
+  20%, 90% { opacity: 1; }
+}
+.trilha-estatica {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .trilha-animada {
+    display: none;
+  }
+  .trilha-estatica {
+    display: block;
+  }
+  * {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+.rolagem-x {
+  overflow-x: auto;
+  scrollbar-width: thin;
+}

@@ -1,0 +1,13 @@
+{
+  "revisado_em": "2026-12-08",
+  "aviso": "Lista inicial baseada em uso comum no nicho. Não é um ranking de popularidade. Revisar todo mês.",
+  "temas": {
+    "geral": ["#neurocirurgia", "#neurocirurgiao", "#saude", "#medicina", "#cuidado"],
+    "coluna": ["#coluna", "#saudedacoluna", "#cirurgiadecoluna", "#herniadedisco", "#dorlombar", "#dornascostas"],
+    "dor": ["#dor", "#dorcronica", "#lombalgia", "#cervicalgia", "#qualidadedevida"],
+    "cerebro_memoria": ["#cerebro", "#neurologia", "#neurociencia", "#memoria", "#saudemental"],
+    "equipe_acolhimento": ["#equipemedica", "#medicinahumanizada", "#acolhimento", "#cuidadohumanizado", "#neurocirurgia"],
+    "prevencao_campanhas": ["#prevencao", "#checkup", "#saudepreventiva", "#outubrorosa", "#novembroazul"],
+    "bastidores_cirurgia": ["#bastidores", "#centrocirurgico", "#rotinamedica", "#vidademedico", "#neurocirurgia"]
+  }
+}
